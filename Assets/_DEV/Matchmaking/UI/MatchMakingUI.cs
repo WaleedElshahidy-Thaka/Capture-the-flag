@@ -26,7 +26,7 @@ public class MatchMakingUI : MonoBehaviour
     [SerializeField] Button backButton;
     [Tooltip("GameRulesBTN: opens the shared HOW TO PLAY pop-up.")]
     [SerializeField] Button gameRulesButton;
-    [Tooltip("What the back arrow does. Empty = it quits the game (stops Play mode in the editor).")]
+    [Tooltip("What the back arrow does. Empty = back to 01 Skills (GameLaunch.ReturnToLobby).")]
     [SerializeField] UnityEvent onBack;
 
     [Header("Match info")]
@@ -106,11 +106,7 @@ public class MatchMakingUI : MonoBehaviour
             onBack.Invoke();
             return;
         }
-#if UNITY_EDITOR
-        UnityEditor.EditorApplication.isPlaying = false;
-#else
-        Application.Quit();
-#endif
+        GameLaunch.ReturnToLobby(); // nothing hooked: still go back to 01 Skills, never to the desktop
     }
 
     // ROBOTS = seats per match, ROUND = the match length on the prefab, MODE = the mode name.

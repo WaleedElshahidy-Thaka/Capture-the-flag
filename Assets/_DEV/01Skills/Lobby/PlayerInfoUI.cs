@@ -32,7 +32,7 @@ public class PlayerInfoUI : MonoBehaviour
         Refresh();
 
         bool levelMissing = DataTransferHandler.playerLevel <= 0;
-        if (levelMissing && !fetchStarted && AuthTokenStore.Instance.HasToken && !PlayerDataStore.Instance.HasProgress)
+        if (levelMissing && !fetchStarted && GameLaunch.HasAccount && !PlayerDataStore.Instance.HasProgress)
         {
             fetchStarted = true;
             StartCoroutine(FetchProgress(AuthTokenStore.Instance.Token));

@@ -142,8 +142,9 @@ public class LobbyUI : MonoBehaviour
         SetActive(lobbyBranding, inLobby, animate);
         SetActive(lobbyActionsPanel, inLobby, animate);
         SetActive(playerListPanel, searching, animate);
-        SetActive(waitingForPlayersPanel, searching, animate);
-        SetActive(countdownPanel, searching, animate);
+        // A guest plays offline with bots only: nobody to wait for, no countdown.
+        SetActive(waitingForPlayersPanel, searching && !GameLaunch.IsGuest, animate);
+        SetActive(countdownPanel, searching && !GameLaunch.IsGuest, animate);
         SetActive(leaveLobbyButton.gameObject, searching, animate);
 
         if (!searching) lastReadyCount = 0; // the rows' entrance does the work next time

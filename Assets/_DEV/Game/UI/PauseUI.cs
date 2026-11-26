@@ -6,7 +6,7 @@ using UnityEngine.UI;
 using TMPro;
 
 // The in-match pause menu (PauseUI) from the mockups: PAUSED with Resume / How to play / Options /
-// Exit to main menu / Exit to desktop, and the OPTIONS page with music and sound-effects volume.
+// Exit to main menu, and the OPTIONS page with music and sound-effects volume.
 //
 // It's an online match, so nothing actually pauses: "THE MATCH IS STILL RUNNING FOR EVERYONE".
 // While the menu is open this player's car gets no input (PlayerInputSampler) and coasts.
@@ -51,8 +51,6 @@ public class PauseUI : MonoBehaviour
     [SerializeField] Button howToPlayButton;
     [SerializeField] Button optionsButton;
     [SerializeField] Button exitToMainMenuButton;
-    [Tooltip("Optional - the mockup has it, the hierarchy may not yet.")]
-    [SerializeField] Button exitToDesktopButton;
     [Tooltip("Settings/BackBTN.")]
     [SerializeField] Button optionsBackButton;
     [Tooltip("BackToGameBTN, the arrow in the top left: Back from any page.")]
@@ -137,17 +135,6 @@ public class PauseUI : MonoBehaviour
         GameAudioSettings.Save();
         Show(Page.Closed);
         flowController.LeaveMatch();
-    }
-
-    void ExitToDesktop()
-    {
-        GameAudioSettings.Save();
-        if (LobbyReturn.TrySwitch()) return;   // launched from the 01Skills lobby: go back to it
-#if UNITY_EDITOR
-        UnityEditor.EditorApplication.isPlaying = false;
-#else
-        Application.Quit();
-#endif
     }
 
     // ─── Pages ───────────────────────────────────────────────────────────

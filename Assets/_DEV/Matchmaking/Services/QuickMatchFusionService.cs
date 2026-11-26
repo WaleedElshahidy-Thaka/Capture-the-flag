@@ -46,7 +46,9 @@ public class QuickMatchFusionService : IQuickMatchService
 
     public IEnumerator StartQuickMatch(string gameId, Action<StartQuickMatchResult> onResult)
     {
-        if (!HasAppId)
+        // A guest plays offline (GameMode.Single): no Photon connection, so no App ID needed.
+        bool offline = GameLaunch.IsGuest;
+        if (!offline && !HasAppId)
         {
             onResult?.Invoke(StartQuickMatchResult.Fail("Photon Fusion App ID isn't configured yet."));
             yield break;
@@ -57,7 +59,7 @@ public class QuickMatchFusionService : IQuickMatchService
         connectingRunner = runner;
 
         var args = runnerFactory.BaseArgs(gameId);
-        args.GameMode = GameMode.AutoHostOrClient;
+        args.GameMode = offline ? GameMode.Single : GameMode.AutoHostOrClient;
         args.IsVisible = true;
         args.IsOpen = true;
 

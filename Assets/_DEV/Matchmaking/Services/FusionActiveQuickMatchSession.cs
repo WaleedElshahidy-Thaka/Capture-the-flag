@@ -43,7 +43,7 @@ public class FusionActiveQuickMatchSession : IActiveQuickMatchSession
     public float ElapsedSeconds => InLobby
         ? PlayerRoster.SharedElapsedSeconds()
         : ownState != null ? ownState.SearchElapsedSeconds : 0f;
-    public bool BotOptionUnlocked => IsSearching && ElapsedSeconds >= MatchmakingConfig.BotOptionUnlockSeconds;
+    public bool BotOptionUnlocked => IsSearching && MatchStartRule.ChoiceUnlocked(ElapsedSeconds);
 
     public bool IsReady => ownState != null && ownState.IsReady;
     public void SetReady(bool ready) => ownState?.RPC_SetReady(ready);

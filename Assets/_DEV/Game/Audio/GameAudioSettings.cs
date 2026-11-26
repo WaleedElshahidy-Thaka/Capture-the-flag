@@ -5,11 +5,14 @@ using UnityEngine.Audio;
 //
 // Best with an AudioMixer: route music sources to a "Music" group and everything else to an "SFX"
 // group, expose each group's Volume as "MusicVolume" / "SFXVolume", and assign the mixer on PauseUI.
-// Without a mixer, the SFX value drives AudioListener.volume (all sound), and Music is stored for
-// whatever plays music later (read GameAudioSettings.Music).
+// Without a mixer, the SFX value drives AudioListener.volume, and the music (MusicPlayer, which ignores the
+// listener volume) follows Music through the Changed event.
 public static class GameAudioSettings
 {
     public enum Channel { Music, SoundEffects }
+
+    // Raised whenever a channel's volume is applied (start, slider). MusicPlayer listens.
+    public static event System.Action<Channel> Changed;
 
     const string MusicKey = "Glowtag.MusicVolume";
     const string SfxKey = "Glowtag.SfxVolume";
@@ -27,14 +30,29 @@ public static class GameAudioSettings
     public static void Init(AudioMixer mixer)
     {
         Mixer = mixer;
-        if (!loaded)
-        {
-            Music = PlayerPrefs.GetFloat(MusicKey, Music);
-            SoundEffects = PlayerPrefs.GetFloat(SfxKey, SoundEffects);
-            loaded = true;
-        }
+        Load();
         Apply(Channel.Music);
         Apply(Channel.SoundEffects);
+    }
+
+    // Loads and applies the saved volumes once, at game start, whether or not the pause menu has set up yet
+    // (MusicPlayer calls it). Safe to call again.
+    public static void EnsureLoaded()
+    {
+        if (loaded) return;
+        Load();
+        Apply(Channel.Music);
+        Apply(Channel.SoundEffects);
+    }
+
+    static void Load()
+    {
+        if (loaded) return;
+        Music = PlayerPrefs.GetFloat(MusicKey, Music);
+        SoundEffects = PlayerPrefs.GetFloat(SfxKey, SoundEffects);
+        // 01 Skills' volume wins at each start; the in-game slider can still change it during play.
+        if (GameLaunch.HasVolume) SoundEffects = GameLaunch.Volume;
+        loaded = true;
     }
 
     public static float Get(Channel channel) => channel == Channel.Music ? Music : SoundEffects;
@@ -58,10 +76,10 @@ public static class GameAudioSettings
             // Mixer volume is in decibels: 1 -> 0 dB, 0.5 -> -6 dB, 0 -> silent (-80 dB).
             float db = value <= 0.0001f ? -80f : Mathf.Log10(value) * 20f;
             Mixer.SetFloat(channel == Channel.Music ? MusicParameter : SfxParameter, db);
-            return;
         }
+        else if (channel == Channel.SoundEffects) AudioListener.volume = value;
 
-        if (channel == Channel.SoundEffects) AudioListener.volume = value;
+        Changed?.Invoke(channel);
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
