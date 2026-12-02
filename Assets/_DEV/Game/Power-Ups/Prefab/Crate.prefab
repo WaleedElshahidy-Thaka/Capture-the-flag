@@ -350,7 +350,7 @@ MonoBehaviour:
   crate: {fileID: 6926260543957299280}
   loopSource: {fileID: 5996214038640704549}
   oneShotSource: {fileID: 2832660084852455705}
-  idleLoop: {fileID: 8300000, guid: e3cceacc109a89841a436e99c41365e7, type: 3}
+  idleLoop: {fileID: 0}
   armClip: {fileID: 8300000, guid: 9b39cc9fe9bcc3840ace69682bc77360, type: 3}
   idleVolume: 0.3
   armVolume: 0.7

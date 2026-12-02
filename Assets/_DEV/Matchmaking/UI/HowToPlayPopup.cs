@@ -27,6 +27,8 @@ public class HowToPlayPopup : MonoBehaviour
     [Tooltip("A full-screen Image behind the panel (dark, semi-transparent) with Raycast Target ON: dims the " +
              "screen and blocks clicks. Optional: a Button on it closes the pop-up when clicked.")]
     [SerializeField] GameObject dimBackground;
+    [Tooltip("Optional: a blurred picture of the screen behind the panel, taken when the pop-up opens.")]
+    [SerializeField] BlurredScreenBackdrop blurredBackdrop;
     [SerializeField] Button closeButton;
     [Tooltip("Every GAME RULES button that should open this pop-up.")]
     [SerializeField] Button[] openButtons;
@@ -86,7 +88,19 @@ public class HowToPlayPopup : MonoBehaviour
 
     public void Open()
     {
+        if (IsOpen || opening != null) return;
         openedInMatch = InMatch();
+        if (blurredBackdrop != null && isActiveAndEnabled) opening = StartCoroutine(OpenAfterBackdrop());
+        else Show(true, animate: true);
+    }
+
+    Coroutine opening;
+
+    // The backdrop pictures the screen at the end of this frame, before the pop-up is drawn, then it opens.
+    System.Collections.IEnumerator OpenAfterBackdrop()
+    {
+        yield return blurredBackdrop.Capture();
+        opening = null;
         Show(true, animate: true);
     }
 

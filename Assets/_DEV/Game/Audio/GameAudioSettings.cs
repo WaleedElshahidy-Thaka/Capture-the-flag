@@ -21,7 +21,7 @@ public static class GameAudioSettings
     public static string MusicParameter = "MusicVolume";
     public static string SfxParameter = "SFXVolume";
 
-    public static float Music { get; private set; } = 0.8f;
+    public static float Music { get; private set; } = 1f;
     public static float SoundEffects { get; private set; } = 0.8f;
 
     static bool loaded;
